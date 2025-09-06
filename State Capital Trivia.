@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>State Capital Trivia Challenge</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #dc2626 50%, #1e3a8a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #dc2626, white, #1e3a8a);
+        }
+        
+        .header {
+            margin-bottom: 30px;
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            color: #dc2626;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .score-item {
+            text-align: center;
+        }
+        
+        .score-label {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 5px;
+        }
+        
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e3a8a;
+        }
+        
+        .question-card {
+            background: linear-gradient(135deg, #f1f5f9, #ffffff);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 3px solid #e5e7eb;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .question {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .option-btn {
+            background: white;
+            border: 3px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 15px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #374151;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option-btn:hover {
+            border-color: #1e3a8a;
+            background: #f8fafc;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 58, 138, 0.2);
+        }
+        
+        .option-btn.correct {
+            background: #dcfce7;
+            border-color: #16a34a;
+            color: #166534;
+        }
+        
+        .option-btn.incorrect {
+            background: #fef2f2;
+            border-color: #dc2626;
+            color: #991b1b;
+        }
+        
+        .option-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .next-btn {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+        
+        .next-btn:hover {
+            background: linear-gradient(135deg, #b91c1c, #991b1b);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4);
+        }
+        
+        .next-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .start-screen, .end-screen {
+            text-align: center;
+        }
+        
+        .start-btn {
+            background: linear-gradient(135deg, #1e3a8a, #1e40af);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            padding: 20px 40px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(30, 58, 138, 0.3);
+            margin-top: 20px;
+        }
+        
+        .start-btn:hover {
+            background: linear-gradient(135deg, #1e40af, #1d4ed8);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(30, 58, 138, 0.4);
+        }
+        
+        .final-score {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #dc2626;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .performance-message {
+            font-size: 1.2rem;
+            color: #1f2937;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .stars {
+            font-size: 2rem;
+            margin: 20px 0;
+        }
+        
+        @media (max-width: 640px) {
+            .game-container {
+                padding: 20px;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .score-board {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1 class="title">🇺🇸 State Capital Trivia</h1>
+            <p class="subtitle">Test Your Knowledge of America's State Capitals!</p>
+        </div>
+        
+        <div id="startScreen" class="start-screen">
+            <p style="font-size: 1.1rem; color: #6b7280; margin-bottom: 20px;">
+                Challenge yourself with 10 questions about U.S. state capitals. 
+                Can you get them all right?
+            </p>
+            <button class="start-btn" onclick="startGame()">Start Trivia Challenge</button>
+        </div>
+        
+        <div id="gameScreen" style="display: none;">
+            <div class="score-board">
+                <div class="score-item">
+                    <div class="score-label">Question</div>
+                    <div class="score-value" id="questionNumber">1/10</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">Score</div>
+                    <div class="score-value" id="currentScore">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">Streak</div>
+                    <div class="score-value" id="streak">0</div>
+                </div>
+            </div>
+            
+            <div class="question-card">
+                <div class="question" id="question"></div>
+                <div class="options" id="options"></div>
+                <button class="next-btn" id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
+            </div>
+        </div>
+        
+        <div id="endScreen" class="end-screen" style="display: none;">
+            <h2 style="color: #1e3a8a; margin-bottom: 20px; font-size: 2rem;">Game Complete!</h2>
+            <div class="final-score" id="finalScore"></div>
+            <div class="stars" id="stars"></div>
+            <div class="performance-message" id="performanceMessage"></div>
+            <button class="start-btn" onclick="restartGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What is the capital of California?",
+                options: ["Los Angeles", "San Francisco", "Sacramento", "San Diego"],
+                correct: 2
+            },
+            {
+                question: "What is the capital of Texas?",
+                options: ["Houston", "Dallas", "Austin", "San Antonio"],
+                correct: 2
+            },
+            {
+                question: "What is the capital of New York?",
+                options: ["New York City", "Albany", "Buffalo", "Rochester"],
+                correct: 1
+            },
+            {
+                question: "What is the capital of Florida?",
+                options: ["Miami", "Orlando", "Tampa", "Tallahassee"],
+                correct: 3
+            },
+            {
+                question: "What is the capital of Illinois?",
+                options: ["Chicago", "Springfield", "Rockford", "Peoria"],
+                correct: 1
+            },
+            {
+                question: "What is the capital of Washington?",
+                options: ["Seattle", "Spokane", "Olympia", "Tacoma"],
+                correct: 2
+            },
+            {
+                question: "What is the capital of Colorado?",
+                options: ["Denver", "Colorado Springs", "Aurora", "Fort Collins"],
+                correct: 0
+            },
+            {
+                question: "What is the capital of Louisiana?",
+                options: ["New Orleans", "Baton Rouge", "Shreveport", "Lafayette"],
+                correct: 1
+            },
+            {
+                question: "What is the capital of Nevada?",
+                options: ["Las Vegas", "Reno", "Carson City", "Henderson"],
+                correct: 2
+            },
+            {
+                question: "What is the capital of Oregon?",
+                options: ["Portland", "Eugene", "Salem", "Bend"],
+                correct: 2
+            },
+            {
+                question: "What is the capital of Alaska?",
+                options: ["Anchorage", "Fairbanks", "Juneau", "Sitka"],
+                correct: 2
+            },
+            {
+                question: "What is the capital of Hawaii?",
+                options: ["Honolulu", "Hilo", "Kailua", "Maui"],
+                correct: 0
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let maxStreak = 0;
+        let gameQuestions = [];
+        let selectedAnswer = null;
+
+        function startGame() {
+            // Shuffle questions and take 10
+            gameQuestions = [...questions].sort(() => Math.random() - 0.5).slice(0, 10);
+            currentQuestionIndex = 0;
+            score = 0;
+            streak = 0;
+            maxStreak = 0;
+            selectedAnswer = null;
+            
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('endScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = gameQuestions[currentQuestionIndex];
+            document.getElementById('question').textContent = question.question;
+            document.getElementById('questionNumber').textContent = `${currentQuestionIndex + 1}/10`;
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('streak').textContent = streak;
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+            
+            document.getElementById('nextBtn').disabled = true;
+            selectedAnswer = null;
+        }
+
+        function selectAnswer(answerIndex) {
+            if (selectedAnswer !== null) return;
+            
+            selectedAnswer = answerIndex;
+            const question = gameQuestions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            buttons.forEach((button, index) => {
+                button.classList.add('disabled');
+                if (index === question.correct) {
+                    button.classList.add('correct');
+                } else if (index === answerIndex && index !== question.correct) {
+                    button.classList.add('incorrect');
+                }
+            });
+            
+            if (answerIndex === question.correct) {
+                score += 10;
+                streak++;
+                maxStreak = Math.max(maxStreak, streak);
+            } else {
+                streak = 0;
+            }
+            
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('streak').textContent = streak;
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex >= gameQuestions.length) {
+                endGame();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function endGame() {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('endScreen').style.display = 'block';
+            
+            const percentage = (score / 100) * 100;
+            document.getElementById('finalScore').textContent = `${score}/100`;
+            
+            let stars = '';
+            let message = '';
+            
+            if (percentage >= 90) {
+                stars = '⭐⭐⭐⭐⭐';
+                message = 'Outstanding! You\'re a true geography expert!';
+            } else if (percentage >= 80) {
+                stars = '⭐⭐⭐⭐';
+                message = 'Excellent work! You know your state capitals well!';
+            } else if (percentage >= 70) {
+                stars = '⭐⭐⭐';
+                message = 'Good job! You have solid knowledge of state capitals!';
+            } else if (percentage >= 60) {
+                stars = '⭐⭐';
+                message = 'Not bad! Keep studying those state capitals!';
+            } else {
+                stars = '⭐';
+                message = 'Keep practicing! You\'ll improve with more study!';
+            }
+            
+            document.getElementById('stars').textContent = stars;
+            document.getElementById('performanceMessage').textContent = message;
+        }
+
+        function restartGame() {
+            document.getElementById('endScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'block';
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97a9951b67ba905c',t:'MTc1NzExNTczOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
